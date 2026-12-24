@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mã Đáo · Cờ cá ngựa 3D</title>
+<meta name="claude:search" content="Mã Đáo là game cờ cá ngựa 3D trên bàn chữ thập kiểu Việt Nam, bối cảnh Đại Việt thời Trần. Người chơi chọn một trong tám danh tướng, mỗi tướng có tuyệt kỹ riêng, rồi đua ngựa về chuồng, đá ngựa đối thủ và dùng thẻ chiêu. Chơi với máy, chung một máy hoặc online với bạn bè. Thể loại Ludo, cá ngựa.">
+<meta name="description" content="Mã Đáo · Cờ cá ngựa trên sa bàn Đại Việt thời Trần. Chơi cùng bạn bè hoặc so tài với máy.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Lora:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/ma-dao.png">
+<link rel="preload" as="image" href="assets/bach-dang.png">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// game.js là script thường dùng biến toàn cục THREE; module chạy trước nó theo thứ tự tài liệu
+import*as T from'three'
+import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js'
+import{RoundedBoxGeometry}from'three/addons/geometries/RoundedBoxGeometry.js'
+import{mergeGeometries}from'three/addons/utils/BufferGeometryUtils.js'
+window.THREE={...T,RoomEnvironment,RoundedBoxGeometry,mergeGeometries}
+</script>
+<script defer src="game.js"></script>
+</head>
+<body data-screen="home">
+<div id="art"></div>
+<canvas id="world" aria-label="Bàn cờ cá ngựa 3D. Kéo để xoay, chạm vào ngựa đang sáng để đi."></canvas>
+<div id="shade"></div>
+<div id="tags"></div>
+<header>
+  <button id="menu" class="ic" aria-label="Tùy chọn" title="Tùy chọn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <div id="turn" aria-live="polite"></div>
+  <button id="bCam" class="ic" title="Đổi góc máy" aria-label="Đổi góc máy"></button>
+  <div class="tools" id="tools">
+    <span id="roomTag"></span><claude-people></claude-people>
+    <button id="bEmo" class="ic" title="Biểu cảm" aria-label="Biểu cảm" hidden></button>
+
+    <button id="bSnd" class="ic" title="Âm thanh" aria-label="Bật hoặc tắt âm thanh"></button>
+    <button id="bHelp" class="ic" title="Cách chơi" aria-label="Cách chơi"></button>
+    <button id="bFull" class="ic" title="Toàn màn hình" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+    <button id="bLeave" class="ic" title="Rời bàn" aria-label="Rời bàn" hidden></button>
+  </div>
+</header>
+<div id="emo" hidden></div>
+
+<main id="home">
+  <h1><img src="assets/ma-dao.png" alt="Mã Đáo"></h1>
+  <div class="subtitle"><i></i>Cờ cá ngựa<i></i></div>
+  <nav>
+    <button id="bSolo" class="command">Vào trận</button>
+    <button id="bNet">Chơi cùng bạn</button>
+    <button id="guide">Cách chơi</button>
+  </nav>
+</main>
+<button id="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 9l10-6 10 6-10 6zM2 13l10 6 10-6M2 17l10 6 10-6"/></svg>Xem bàn cờ</button>
+<div id="tour" hidden><button id="tourPlay" class="gold">Chơi ngay</button><button id="tourBack">Về sảnh</button></div>
+<div id="online" class="over" hidden>
+ <div class="panel" role="dialog" aria-modal="true" aria-label="Chơi cùng bạn">
+  <div class="code"><h2>Chơi cùng bạn</h2><button class="ic" id="closeNet" aria-label="Đóng"></button></div>
+  <label class="field">Tên của bạn<input id="name" maxlength="16" autocomplete="nickname"></label>
+  <p id="note" class="note" role="status">Đang kết nối phòng online…</p>
+  <button class="gold" id="bHost" disabled>Tạo phòng</button>
+  <div class="join"><input id="code" maxlength="4" placeholder="Mã phòng" aria-label="Mã phòng 4 ký tự" autocomplete="off" spellcheck="false"><button id="bJoin" disabled>Vào phòng</button></div>
+  <div id="rooms"></div>
+  <button id="local">Chơi chung một máy</button>
+ </div>
+</div>
+
+<section id="lobby" hidden>
+  <button id="bBack" class="ic" aria-label="Về sảnh" title="Về sảnh"></button>
+  <div class="heading"><h2 id="lbCode"></h2><span id="lbShare"><claude-share></claude-share></span></div>
+  <div id="seats"></div>
+  <div id="rules">
+    <label><select id="optM" aria-label="Chế độ"><option value="0">Cổ điển</option><option value="1">Chiến trận</option></select></label>
+    <label><select id="optH" aria-label="Số ngựa mỗi nhà"><option value="2">2 ngựa</option><option value="4">4 ngựa</option></select></label>
+    <label><select id="optQ" aria-label="Thời lượng"><option value="0">Đến đích</option><option value="12">12 vòng</option></select></label>
+  </div>
+  <div class="foot"><p id="lbWait">Đợi chủ phòng</p>
+  <button class="command" id="bStart">Xuất trận</button></div>
+</section>
+
+<section id="hud" hidden>
+  <ol id="plist"></ol>
+  <div id="log" aria-live="polite"></div>
+  <div id="console">
+    <div id="hand"></div>
+    <div id="act"></div>
+    <div id="special"></div>
+  </div>
+  <div id="info" hidden></div>
+</section>
+
+<section id="end" class="panel" hidden>
+  <i id="victor" class="face"></i>
+  <h2 id="endT"></h2>
+  <ol id="rank"></ol>
+  <p id="endWait" class="note">Chờ chủ phòng mở ván mới.</p>
+  <button class="gold" id="bAgain">Ván mới</button>
+  <button id="bOut" class="wide">Về sảnh</button>
+</section>
+
+<div id="help" class="over" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="hT">
+  <div class="code"><h2 id="hT">Cách chơi</h2><button id="bHClose" class="ic" aria-label="Đóng"></button></div>
+  <div id="tabs"><button aria-pressed="true">Luật chơi</button><button>Chiến trận</button><button>Tuyệt kỹ</button><button>Thẻ chiêu</button><button>Khác</button></div>
+  <div id="manual"><section>
+  <ul>
+    <li>Đưa hết ngựa về ô sen giữa bàn trước để thắng.</li>
+    <li>Đổ được 1 hoặc 6 mới xuất quân. Bấm vào ngựa sáng hoặc số trên đầu ngựa để đi. Đổ 6 được đổ thêm một lần.</li>
+    <li>Ngựa xuất quân ở đầu tay chữ thập của nhà mình, chạy hết một vòng rồi vào chuồng 6 bậc cùng màu ở giữa tay ấy. Phải đổ vừa đủ bước để về đích.</li>
+    <li>Ngựa không được nhảy qua đầu ngựa khác và không đi vào ô có ngựa nhà. Dừng đúng ô có ngựa địch thì đá nó về thành.</li>
+  </ul>
+  </section><section hidden>
+  <ul>
+    <li>Đá được ngựa địch hoặc đưa ngựa về đích thì được thêm một lượt đổ. Đổ ba lần 6 liên tiếp thì ngựa hoảng loạn, mất lượt.</li>
+    <li>Ô có đuốc là trạm gác: ngựa đứng ở đó không bị đá. Ô có cờ hiệu đẩy ngựa tiến thêm 3 ô nếu đường trống.</li>
+    <li>Trên sân luôn có 3 rương chiến lợi phẩm. Dừng đúng ô rương để nhận một thẻ chiêu, giữ tối đa 3 thẻ. Bị đá thì nhận thẻ báo thù.</li>
+    <li>Bấm vào chân dung để xem Chiến ý. Thanh này tăng mỗi lượt, tăng nhanh khi bị đá hoặc khi đá địch. Đầy 10 thì tung được tuyệt kỹ của tướng mình. Trước mỗi lần đổ chỉ dùng một thẻ hoặc một tuyệt kỹ.</li>
+  </ul>
+  </section><section hidden>
+  <div class="cards" id="hUlt"></div>
+  <p class="note">Bấm vào chân dung ở màn chọn tướng để đổi tướng. Mỗi tướng chỉ một nhà dùng. Tên chiêu gợi nhắc trận đánh, câu thơ hoặc giai thoại gắn với tướng đó; tác dụng là luật chơi sáng tác cho chế độ Chiến trận.</p>
+  </section><section hidden>
+  <div class="cards" id="hCards"></div>
+  </section><section hidden>
+  <ul>
+    <li>Tốc chiến kết thúc sau 12 vòng. Mỗi ngựa về đích được 60 điểm, ngựa trên đường được điểm theo số ô đã đi. Nhà nhiều điểm nhất thắng.</li>
+    <li>Tạo phòng rồi gửi mã 4 ký tự. Bạn bè mở cùng trang này, nhập mã và bấm Vào phòng. Ghế trống có thể thêm máy. Mỗi lượt có 25 giây, hết giờ hoặc rời phòng thì máy đi thay.</li>
+    <li>Kéo để xoay sân, lăn chuột hoặc chụm hai ngón để phóng to. Nút máy quay đổi giữa Toàn cảnh, Cận chiến và Theo lượt. Bấm đúp lên bàn để về toàn cảnh. Phím cách để đổ, phím 1 đến 4 chọn ngựa, phím U tung tuyệt kỹ.</li>
+  </ul>
+  <details><summary>Mỹ thuật thời Trần</summary>
+    <p>Ô đích phỏng theo gạch Quần Ngựa với tám cánh sen chính, mũi sen xen giữa và dải lá ở bốn góc. Viền bàn dùng cụm hoa chanh bốn cánh.</p>
+    <p>Mũ mặt sư tử, ô trám và lá đề lấy ý từ tượng võ quan đất nung thế kỷ XIII–XIV. Chân dung, trang phục và màu từng nhà là minh họa của game. Bốn tướng chưa có tranh dùng ấn trống đồng mang biểu tượng tuyệt kỹ.</p>
+    <a href="tu-lieu.html" target="_blank" rel="noopener">Xem tư liệu đối chiếu</a>
+  </details>
+  </section></div>
+</div></div>
+
+<div id="roster" class="over" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="rT">
+  <div class="code"><h2 id="rT">Chọn tướng</h2><button id="bRClose" class="ic" aria-label="Đóng"></button></div>
+  <div id="rList"></div>
+</div></div>
+
+<div id="toast" aria-live="polite"></div>
+<div id="cast" hidden></div>
+<div id="boom" hidden></div>
+<div id="load">Đang dựng sa bàn…</div>
+
+</body>
+</html>

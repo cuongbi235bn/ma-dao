@@ -1,0 +1,18 @@
+{
+  "name": "ma-dao",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node build.js && node server.js",
+    "build": "node build.js",
+    "build:online": "node build.js && node build-online.js",
+    "test": "node tests/rules.test.mjs && node tests/lettering.test.mjs && node tests/quality.test.mjs && node tests/shots.test.mjs && node tests/shake.test.mjs && node tests/online.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/baloo-2": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource/sigmar-one": "5.3.1",
+    "esbuild": "0.28.2",
+    "three": "0.160.0"
+  }
+}

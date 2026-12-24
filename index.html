@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mã Đáo</title><link rel="icon" href="data:,">
+<meta name="claude:search" content="Mã Đáo là game cờ cá ngựa 3D vui nhộn trên bàn chữ thập kiểu Việt Nam. Bốn đội ngựa chibi đủ màu đua về đích, đá ngựa đối thủ bay về chuồng, nhặt hộp quà để có vỏ chuối, tên lửa, bong bóng, búa bông, đóng băng và xúc xắc đôi. Chơi với máy, chung một máy hoặc online với bạn bè. Thể loại Ludo, cá ngựa, party game.">
+<meta name="description" content="Cờ cá ngựa 3D vui nhộn: ngựa chibi, hộp quà, vỏ chuối và tên lửa. Chơi với máy hoặc cùng bạn bè.">
+<!-- dev -->
+<script>if (location.protocol === 'file:') location.replace('Ma-Dao.html')</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Sigmar+One&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="bundle.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="main.js"></script>
+<!-- /dev -->
+</head>
+<body data-screen="home">
+<canvas id="world" aria-label="Bàn cờ cá ngựa 3D. Kéo để xoay, chạm vào ngựa đang nhún để đi."></canvas>
+<div id="comic" aria-hidden="true"></div>
+<div id="pops" aria-hidden="true"></div>
+<div id="badges"></div>
+<div id="fly" aria-hidden="true"></div>
+<div id="banner" aria-live="polite"></div>
+
+<header id="top">
+  <button id="bMenu" class="ic" aria-label="Tùy chọn" aria-expanded="false"></button>
+  <div id="turn" aria-live="polite"></div>
+  <span id="roomTag"></span>
+  <button id="bEmo" class="ic" aria-label="Gửi lời nhắn" hidden></button>
+  <button id="account" class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21a9 9 0 0 1 18 0Z"/></svg><span id="identity">Đăng nhập</span></button>
+  <button id="balance" class="pill" aria-label="Xu và cửa hàng"><i class="coin"></i><span id="coins">600</span></button>
+  <button id="bSnd" class="ic" aria-label="Bật hoặc tắt âm thanh"></button>
+  <button id="bFull" class="ic" aria-label="Toàn màn hình"></button>
+</header>
+<div id="menu" hidden>
+  <button id="bMusic"></button>
+  <label class="mix">Nhạc nền <input id="music" type="range" min="0" max="100"></label>
+  <label class="mix">Hiệu ứng <input id="effects" type="range" min="0" max="100"></label>
+  <div class="rollModes" role="group" aria-label="Cách đổ xúc xắc"></div>
+  <button id="bHelp2">Cách chơi</button>
+  <label class="closeup"><span>Cận cảnh</span><input type="checkbox" role="switch" id="closeupMenu"></label>
+  <button id="bCam">Căn lại góc nhìn</button>
+  <button id="bLeave">Rời bàn</button>
+</div>
+<div id="emo" hidden></div>
+
+<main id="home">
+  <h1 id="logo" aria-label="Mã Đáo – Cờ cá ngựa"></h1>
+  <div id="tour" aria-label="Xem bản đồ"><button id="prevMap" aria-label="Bản đồ trước">‹</button><span id="place"></span><button id="nextMap" aria-label="Bản đồ sau">›</button></div>
+  <nav>
+    <a id="bNet" class="candy big" href="https://ma-dao-vui.kh-ng-gian-l-7381.chatgpt.site/#online" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-8 14-8 14 0M16 4q7 4 0 8m2 3q4 1 4 5"/></svg>Chơi online</a>
+    <button id="bResume" class="candy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h4v16H3ZM10 3l12 9-12 9Z" fill="currentColor"/></svg>Chơi tiếp</button>
+    <button id="bSolo" class="candy blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12 6 21Z" fill="currentColor"/></svg>Chơi với máy</button>
+    <button id="bShop" class="candy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10v11h18V10M4 3h16l2 6q-2 5-6.6 1Q12 14 8.6 10 4 14 2 9Z M9 21v-6h6v6"/></svg>Cửa hàng</button>
+    <button id="bCloset" class="candy" title="Tủ đồ (C)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 3 2 7l2 5 3-1v10h10V11l3 1 2-5-6-4q-4 4-8 0Z"/></svg>Tủ đồ</button>
+    <button id="bHelp" class="candy white">Cách chơi</button>
+  </nav>
+</main>
+
+<dialog id="auth" class="panel" aria-labelledby="authTitle">
+ <div class="phead"><h2 id="authTitle">Tài khoản</h2><button class="ic x" aria-label="Đóng"></button></div>
+ <div id="profile"></div>
+ <form id="credentials">
+  <div class="switch"><button type="button" data-mode="login">Đăng nhập</button><button type="button" data-mode="register">Đăng ký</button></div>
+  <label class="field">Tên tài khoản<input required minlength="3" maxlength="16" autocomplete="username" id="userName" placeholder="3–16 ký tự"></label>
+  <label class="field">Mật khẩu<input required type="password" minlength="8" maxlength="128" autocomplete="current-password" id="password" placeholder="Từ 8 ký tự"></label>
+  <button class="candy" id="submitAuth">Đăng nhập</button>
+ </form>
+ <p id="authNote" class="note" role="status"></p>
+ <a id="siteAccount" class="candy" hidden target="_top"></a>
+ <button class="candy white" id="asGuest">Chơi với tư cách khách</button>
+ <button class="candy white" id="logout">Đăng xuất</button>
+</dialog>
+<dialog id="shop" class="panel" aria-labelledby="shopTitle">
+ <div class="phead"><h2 id="shopTitle">Cửa hàng</h2><b class="purse"><i class="coin"></i><span id="funds"></span></b><button class="ic x" aria-label="Đóng"></button></div>
+ <div class="boutique">
+  <div class="fitting"><div id="studio"><canvas id="model" aria-label="Ngựa 3D mặc thử phụ kiện"></canvas><div id="swatches"></div></div>
+  </div>
+  <div class="stock">
+   <div class="switch"><button data-tab="coat">Trang phục</button><button data-tab="hat">Đội đầu</button><button data-tab="back">Đeo lưng</button><button data-tab="trail">Hiệu ứng</button></div>
+   <div id="products"></div>
+   <button class="candy" id="purchase"></button>
+  </div>
+ </div>
+ <p id="shopNote" role="status"></p>
+</dialog>
+<dialog id="quit" class="panel" aria-labelledby="quitT">
+ <h2 id="quitT">Rời bàn?</h2>
+ <p id="quitNote">Máy sẽ chơi thay bạn.</p>
+ <div class="row"><button class="candy white" id="bStay">Ở lại</button><button class="candy" id="bGo">Rời bàn</button></div>
+</dialog>
+<div id="online" class="over" hidden>
+ <div class="panel" role="dialog" aria-modal="true" aria-labelledby="oT">
+  <div class="phead"><h2 id="oT">Chơi cùng bạn</h2><button class="ic x" id="closeNet" aria-label="Đóng"></button></div>
+  <label class="field">Tên của bạn<input id="name" maxlength="16" autocomplete="nickname"></label>
+  <p id="note" class="note" role="status">Đang kết nối phòng online…</p>
+  <label class="closeup" id="privateOption"><span>Phòng riêng</span><input type="checkbox" role="switch" id="privateRoom" checked></label>
+  <button class="candy" id="bHost" disabled>Tạo phòng mới</button>
+  <div class="join"><input id="code" maxlength="4" placeholder="Mã phòng" aria-label="Mã phòng 4 ký tự" autocomplete="off" spellcheck="false"><button class="candy blue" id="bJoin" disabled>Vào</button></div>
+  <div id="rooms"></div>
+  <button class="candy white" id="local">Chơi chung một máy</button>
+ </div>
+</div>
+
+<section id="lobby" hidden>
+  <div class="panel">
+    <div class="phead"><button id="bBack" class="ic" aria-label="Về sảnh"></button><h2 id="lbTitle"></h2><button id="lbShare" class="candy small">Sao chép link</button></div>
+    <input id="inviteLink" readonly aria-label="Liên kết mời bạn vào phòng" hidden>
+    <div id="maps" role="group" aria-label="Bản đồ"></div>
+    <div class="setup">
+      <div class="teams"><h3>Đội đua</h3><div id="seats"></div></div>
+      <div class="rules"><h3>Luật ván chơi</h3><div id="opts"></div>
+        <label class="closeup"><span>Cận cảnh</span><input type="checkbox" role="switch" id="closeupSetup"></label>
+        <div class="rollModes" role="group" aria-label="Cách đổ xúc xắc"></div>
+      </div>
+    </div>
+    <div class="foot"><p id="lbWait"></p><button class="candy big" id="bStart">Bắt đầu!</button></div>
+  </div>
+</section>
+
+<section id="hud" hidden>
+  <ol id="plist"></ol>
+  <div id="dock">
+    <p id="log" aria-live="polite"></p>
+    <div id="act"></div>
+    <button id="bAwake" class="candy" hidden>Chơi tiếp</button>
+  </div>
+  <div id="info" hidden></div>
+</section>
+
+<section id="end" class="over" hidden>
+  <div class="panel">
+    <div id="victor"></div>
+    <h2 id="endT"></h2>
+    <ol id="rank"></ol>
+    <b id="reward"></b>
+    <p id="endWait" class="note">Chờ chủ phòng mở ván mới.</p>
+    <div class="row"><button class="candy" id="bAgain">Ván mới</button><button class="candy white" id="bOut">Về sảnh</button></div>
+  </div>
+</section>
+
+<div id="help" class="over" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="hT">
+  <div class="phead"><h2 id="hT">Cách chơi</h2><button id="bHClose" class="ic x" aria-label="Đóng"></button></div>
+  <div class="scroll">
+  <h3 id="ruleTitle">Luật cơ bản</h3>
+  <ul>
+    <li id="hStart"></li>
+    <li id="hBlock"></li>
+    <li id="hGoal"></li>
+    <li>Dừng đúng ô có ngựa địch để đá về chuồng, kể cả lúc xuất quân. Không thể dừng trên ngựa nhà hoặc đối thủ được bảo vệ.</li>
+  </ul>
+  <div id="funHelp">
+  <h3>Chế độ Vui nhộn</h3>
+  <div id="hTiles" class="cards"></div>
+  <ul>
+    <li>Đá được ngựa hoặc về đích thì được đổ thêm. Bị đá thì nhận một món quà an ủi.</li>
+    <li>Mỗi đội giữ tối đa 2 món. Trước khi đổ, bấm vào món đồ để xem và dùng, mỗi lần đổ dùng một món.</li>
+    <li>Đổ ba lần 6 liền nhau thì chóng mặt, mất lượt.</li>
+  </ul>
+  <h3>Đồ chơi</h3>
+  <div id="hItems" class="cards"></div>
+  </div>
+  <h3>Điều khiển</h3>
+  <ul>
+    <li>Đổi cách đổ xúc xắc trong Tùy chọn hoặc phòng chờ. Với Lắc cốc, giữ cốc rồi kéo qua lại. Dừng tay hoặc thả cốc để đổ.</li>
+    <li id="hPhone">Với Lắc điện thoại, cho phép dùng cảm biến nếu được hỏi. Lắc nhẹ vài nhịp rồi giữ yên. Bạn cũng có thể bấm cốc để đổ nhanh.</li>
+    <li>Nếu chỉ một ngựa đi được, ngựa sẽ tự đi. Khi có nhiều lựa chọn, chọn số cạnh xúc xắc để xem đường đi rồi bấm nút vàng. Chạm vào ngựa đang nhún hoặc số trên đầu nó để đi ngay.</li>
+    <li>Kéo để xoay bàn, lăn chuột hoặc chụm hai ngón để phóng to. Phím cách để đổ, phím 1–4 chọn ngựa.</li>
+    <li id="hNet">Chọn Chơi online, tạo phòng rồi bấm Sao chép link gửi bạn bè. Bạn bè mở link sẽ vào thẳng phòng. Mỗi lượt 25 giây, hết giờ máy đi thay. Hết giờ hai lần liền thì máy chơi thay tới khi bạn bấm Chơi tiếp.</li>
+  </ul>
+  </div>
+</div></div>
+
+<div id="toast" aria-live="polite"></div>
+<div id="load"><p>Đang dựng bàn cờ…</p></div>
+</body>
+</html>

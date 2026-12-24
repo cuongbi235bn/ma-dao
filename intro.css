@@ -1,0 +1,24 @@
+/* Màn chờ và intro BeeStudio. Chỉ chạy transform và opacity để không khựng lúc máy đang dựng bàn cờ. */
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;text-align:center;color:#44283a;font:800 26px var(--f);
+  background:#ffc93c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='291'%3E%3Cpath d='M84 0v49L0 97v97l84 48v49M84 49l84 48v97l-84 48' fill='none' stroke='%23f9bb2d' stroke-width='9'/%3E%3C/svg%3E") 50% 50%}
+#load::after{content:"";position:absolute;inset:calc(100% - 1px) 0 auto;height:96px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='96'%3E%3Cpath d='M-26-9V26C-2 26 2 52 26 52S54 24 78 24 104 84 130 84 160 30 184 30 212 60 236 60 264 22 288 22 316 72 340 72 370 26 394 26 422 52 446 52V-9' fill='%23ffc93c' stroke='%2344283a' stroke-width='5'/%3E%3C/svg%3E") 50% 0 repeat-x}
+#load p{position:absolute;bottom:12vh;margin:0;animation:waiting .3s .4s backwards}
+#load.intro p{animation-delay:2.7s}
+#load.lift{animation:lift .55s cubic-bezier(.6,0,.75,.35) forwards;pointer-events:none}
+#load.lift p{visibility:hidden}
+.studio{display:flex;align-items:flex-end;font-size:min(15.5vw,25vh,150px);line-height:1;letter-spacing:-.02em}
+.studio i{display:block}
+.studio svg{height:100%;overflow:visible}
+.bee{width:.95em;height:1.1em;margin-bottom:.1em;z-index:1;animation:fly 1.5s linear backwards}
+.pose{position:relative;height:100%;transform-origin:40% 60%;animation:pose 1.95s linear backwards}
+.pose>*{position:absolute;inset:0}
+.wing{transform-origin:38% 50%;animation:flap .1s 14 alternate ease-in-out}
+.studio b{transform-origin:50% 88%;animation:drop .5s calc(.42s + var(--i)*.1s) backwards}
+@keyframes waiting{from{opacity:0}}
+@keyframes lift{to{transform:translateY(calc(-100% - 100px))}}
+@keyframes fly{0%{transform:translate(calc(50vw + 4em),-1.1em)}28%{transform:translate(4.3em,-.75em)}50%{transform:translate(2.7em,-1.05em)}78%{transform:translate(.7em,-.8em);animation-timing-function:ease-out}90%{transform:translate(-.22em,-.55em);animation-timing-function:ease-in}}
+@keyframes pose{0%,28%{transform:rotate(-62deg)}40%{transform:rotate(-74deg)}58%{transform:rotate(-60deg);animation-timing-function:ease-in-out}77%{transform:rotate(9deg) scale(.96,1.06)}83%{transform:rotate(0) scale(1.14,.84)}91%{transform:scale(.96,1.05)}}
+@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.45)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-.75em) scale(.3)}1%{opacity:1}45%{transform:translateY(0) scale(1.14,.78);animation-timing-function:ease-out}70%{transform:translateY(-.13em) scale(.96,1.05);animation-timing-function:ease-in}}
+@media(prefers-reduced-motion:reduce){#load *{animation:none!important}}

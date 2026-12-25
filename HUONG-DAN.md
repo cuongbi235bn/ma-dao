@@ -35,6 +35,19 @@ docker run -d --name ma-dao --restart unless-stopped -p 127.0.0.1:3030:3030 -v m
 - Cookie phiên hết hạn sau 30 ngày kể từ lúc cấp. Hồ sơ khách trên máy chủ sẽ bị xóa khi không còn phiên. Hãy đăng ký trước khi đổi máy, xóa cookie hoặc đổi tài khoản.
 - Nếu đặt sau proxy, hãy áp dụng giới hạn theo IP tại proxy và cấu hình lại ngưỡng trên máy chủ theo tải thực tế. Bộ giới hạn hiện dùng địa chỉ kết nối trực tiếp. Mọi người qua cùng proxy sẽ chia sẻ hạn mức.
 
+## Bản online trên Vercel
+
+Trang game là tệp tĩnh, còn phòng chơi chạy trong `api/index.js` và lưu ở database Turso, nên không cần máy nào mở sẵn. Bản này chỉ có tài khoản khách: xu và đồ gắn với trình duyệt đang chơi, xóa dữ liệu trình duyệt là mất.
+
+Deploy bản mới bằng hai lệnh
+
+```sh
+npm run build
+npx vercel deploy --prod
+```
+
+`build-vercel.js` tự tạo bảng khi database còn trống. Vercel tự đặt `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN` khi nối database với project. Gói miễn phí của Vercel cho 1 triệu lượt gọi mỗi tháng, tương đương khoảng 200 giờ chơi tính theo đầu người. Vượt mức thì Vercel có thể tạm dừng cả tài khoản, kể cả các trang khác.
+
 ## Phát triển
 
 Tại thư mục mã nguồn, dùng `npm ci`, `npm run build` và `npm test`. Lệnh `npm start` dựng lại game và mở máy chủ. Sau khi thay đổi mã, khởi động lại máy chủ để nhận bản HTML mới. Bản đóng gói để chơi không cần cài các phụ thuộc phát triển.

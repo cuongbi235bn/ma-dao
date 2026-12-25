@@ -11,12 +11,13 @@ function restore(data){
   r.active=new Set(r.active)
   return r
 }
-async function identity(req,device){
-  const account=req.headers.get('oai-authenticated-user-id')
+// GUEST: máy chủ ngoài ChatGPT không có lớp đăng nhập đứng trước, ai cũng tự ghi được header này nên phải bỏ qua.
+async function identity(req,device,guestOnly){
+  const account=!guestOnly && req.headers.get('oai-authenticated-user-id')
   if(!account && (typeof device!=='string' || !/^[a-f0-9-]{36}$/.test(device)))return null
   const value=account?'account:'+account:'guest:'+device
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))
-  return {id:Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join(''),guest:!account,site:true}
+  return {id:Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join(''),guest:!account,site:guestOnly?'guest':true}
 }
 
 async function play(db,user,a){
@@ -71,7 +72,7 @@ async function play(db,user,a){
   return fail('Bàn vừa thay đổi. Thử lại nhé.',409)
 }
 
-async function api(req,db){
+async function api(req,{DB:db,GUEST}){
   if(req.headers.get('X-Madao')!=='1' || req.headers.get('Content-Type')!=='application/json' ||
     (req.headers.has('Origin') && req.headers.get('Origin')!==new URL(req.url).origin))return fail('Yêu cầu bị từ chối.',403)
   if(Number(req.headers.get('Content-Length'))>2048)return fail('Dữ liệu quá dài.',413)
@@ -80,7 +81,7 @@ async function api(req,db){
   let a
   try{a=JSON.parse(raw)}catch{}
   if(typeof a?.op!=='string')return fail('Dữ liệu không hợp lệ.')
-  const u=await identity(req,a.device)
+  const u=await identity(req,a.device,GUEST)
   if(!u || a.uid && a.uid!==u.id)return fail('Phiên đã thay đổi. Hãy tải lại trang.',401)
   const sql=(q,...args)=>db.prepare(q).bind(...args)
   const now=Date.now()
@@ -121,7 +122,7 @@ export default {
       }})
     }
     if(req.method==='POST' && path==='/api'){
-      try{return await api(req,env.DB)}
+      try{return await api(req,env)}
       catch(err){console.error(err.message);return fail('Máy chủ đang bận. Thử lại nhé.',503)}
     }
     return fail('Không tìm thấy.',404)

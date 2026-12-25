@@ -52,7 +52,7 @@ export async function initAccount(onChange,toast){
   for(const d of [auth,shop]) d.querySelector('.x').onclick=()=>d.close()
   function show(u){
     user={...u,gear:{...starter().gear,...u.gear}} // kho cũ chưa có ngăn trang phục
-    $('identity').textContent=u.guest ? connected?'Đăng nhập':'Khách' : u.name
+    $('identity').textContent=u.guest ? connected && u.site!=='guest'?'Đăng nhập':'Khách' : u.name
     countTo($('funds'),u.coins);countTo($('coins'),u.coins)
     onChange(user)
   }
@@ -85,10 +85,10 @@ export async function initAccount(onChange,toast){
     if(user.site){
       $('credentials').hidden=$('logout').hidden=true
       const link=$('siteAccount')
-      link.hidden=false
+      link.hidden=user.site==='guest'
       link.href=user.guest?'/signin-with-chatgpt?return_to=%2F':'/signout-with-chatgpt?return_to=%2F'
       link.textContent=user.guest?'Đăng nhập với ChatGPT':'Đăng xuất'
-      $('authNote').textContent=user.guest?'Kho đồ khách tách riêng với kho đăng nhập.':''
+      $('authNote').textContent=user.guest && !link.hidden?'Kho đồ khách tách riêng với kho đăng nhập.':''
     }
     auth.showModal()
   }
